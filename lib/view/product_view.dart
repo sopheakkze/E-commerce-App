@@ -3,6 +3,7 @@ import 'package:app/models/products.dart';
 import 'package:app/view/product_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:logger/logger.dart';
 
 class ProductView extends StatefulWidget {
   const ProductView({super.key});
@@ -12,6 +13,7 @@ class ProductView extends StatefulWidget {
 }
 
 class _ProductViewState extends State<ProductView> {
+  String selectedCategory = 'All';
   final searchController = TextEditingController();
   final productController = Get.put(ProductController());
   final RxList<Products> filteredProducts = <Products>[].obs;
@@ -25,19 +27,39 @@ class _ProductViewState extends State<ProductView> {
     filteredProducts.assignAll(productController.productList); // Initialize list
   }
 
+  // void filterProducts() {
+  //   final query = searchController.text.toLowerCase();
+  //   if (query.isEmpty) {
+  //     filteredProducts.assignAll(productController.productList);
+  //   } else {
+  //     filteredProducts.assignAll(productController.productList
+  //         .where((product) => product.category.toLowerCase().contains(query))
+  //         .toList());
+  //   }
+  // }
+
   void filterProducts() {
-    final query = searchController.text.toLowerCase();
-    if (query.isEmpty) {
-      filteredProducts.assignAll(productController.productList);
-    } else {
-      filteredProducts.assignAll(productController.productList
-          .where((product) => product.category.toLowerCase().contains(query))
-          .toList());
-    }
-  }
+  final query = searchController.text.toLowerCase();
+
+  filteredProducts.assignAll(
+    productController.productList.where((product) {
+
+      final matchSearch =
+          query.isEmpty || product.title.toLowerCase().contains(query);
+
+      final matchCategory =
+          selectedCategory == 'All' ||
+          product.category.toLowerCase() == selectedCategory.toLowerCase();
+
+      return matchSearch && matchCategory;
+
+    }).toList(),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
+    print("==>DDD: ${productController.productList.length}");
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.grey.shade200,
@@ -90,7 +112,7 @@ class _ProductViewState extends State<ProductView> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     image: const DecorationImage(
-                      image: AssetImage('assets/images/iphone14.jpg'),
+                      image: AssetImage('assets/images/iphone17.jpg'),
                       fit: BoxFit.cover, // Ensure the image covers the container
                     ),
                   ),
@@ -113,22 +135,81 @@ class _ProductViewState extends State<ProductView> {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
+                // SizedBox(
+                //   height: 50, // Height of the horizontal list
+                //   child: ListView(
+                //     scrollDirection: Axis.horizontal,
+                //     children: const [
+                //       CategoryChip(label: 'All'),
+                //       CategoryChip(label: 'Smartphones'),
+                //       CategoryChip(label: 'Headphones'),
+                //       CategoryChip(label: 'Xbox'),
+                //       CategoryChip(label: 'Earphones'),
+                //       CategoryChip(label: 'Monitor'),
+                //       CategoryChip(label: 'Speakers'),
+                //       CategoryChip(label: 'TVs'),
+                //     ],
+                //   ),
+                // ),
+
                 SizedBox(
-                  height: 50, // Height of the horizontal list
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: const [
-                      CategoryChip(label: 'All'),
-                      CategoryChip(label: 'Smartphones'),
-                      CategoryChip(label: 'Headphones'),
-                      CategoryChip(label: 'Xbox'),
-                      CategoryChip(label: 'Earphones'),
-                      CategoryChip(label: 'Monitor'),
-                      CategoryChip(label: 'Speakers'),
-                      CategoryChip(label: 'TVs'),
-                    ],
+                    height: 50,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        CategoryChip(
+                          label: 'All',
+                          isSelected: selectedCategory == 'All',
+                          onTap: () {
+                            setState(() {
+                              selectedCategory = 'All';
+                            });
+                            filterProducts();
+                          },
+                        ),
+                        CategoryChip(
+                          label: 'electronics',
+                          isSelected: selectedCategory == 'electronics',
+                          onTap: () {
+                            setState(() {
+                              selectedCategory = 'electronics';
+                            });
+                            filterProducts();
+                          },
+                        ),
+                        CategoryChip(
+                          label: 'jewelery',
+                          isSelected: selectedCategory == 'jewelery',
+                          onTap: () {
+                            setState(() {
+                              selectedCategory = 'jewelery';
+                            });
+                            filterProducts();
+                          },
+                        ),
+                        CategoryChip(
+                          label: "men's clothing",
+                          isSelected: selectedCategory == "men's clothing",
+                          onTap: () {
+                            setState(() {
+                              selectedCategory = "men's clothing";
+                            });
+                            filterProducts();
+                          },
+                        ),
+                        CategoryChip(
+                          label: "women's clothing",
+                          isSelected: selectedCategory == "women's clothing",
+                          onTap: () {
+                            setState(() {
+                              selectedCategory = "women's clothing";
+                            });
+                            filterProducts();
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
                 const SizedBox(height: 16),
 
                 // Product Grid Section
@@ -141,13 +222,17 @@ class _ProductViewState extends State<ProductView> {
                     mainAxisSpacing: 12.0,
                     childAspectRatio: 0.7,
                   ),
-                  itemCount: filteredProducts.isEmpty
-                      ? productController.productList.length
-                      : filteredProducts.length,
+                  // itemCount: filteredProducts.isEmpty
+                  //     ? productController.productList.length
+                  //     : filteredProducts.length,
+                  // itemBuilder: (context, index) {
+                  //   var product = filteredProducts.isEmpty
+                  //       ? productController.productList[index]
+                  //       : filteredProducts[index];
+
+                  itemCount: filteredProducts.length,
                   itemBuilder: (context, index) {
-                    var product = filteredProducts.isEmpty
-                        ? productController.productList[index]
-                        : filteredProducts[index];
+                    var product = filteredProducts[index];
                     return Card(
                       elevation: 5,
                       shape: RoundedRectangleBorder(
@@ -240,30 +325,70 @@ class _ProductViewState extends State<ProductView> {
 }
 
 // CategoryChip Widget
+// class CategoryChip extends StatelessWidget {
+//   final String label;
+
+//   const CategoryChip({super.key, required this.label});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       margin: const EdgeInsets.only(right: 8),
+//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(20),
+//         border: Border.all(color: Colors.black87,
+//         width: 2, // Border width
+//         ),
+//       ),
+//       child: Center(
+//          child: Text(
+//           label,
+//           style: const TextStyle(
+//             fontSize: 14,
+//             color: Colors.black,
+//             fontWeight: FontWeight.bold, // Set font weight to bold
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
+
 class CategoryChip extends StatelessWidget {
   final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
 
-  const CategoryChip({super.key, required this.label});
+  const CategoryChip({
+    super.key,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black87,
-        width: 2, // Border width
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.black : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.black87,
+            width: 2,
+          ),
         ),
-      ),
-      child: Center(
-         child: Text(
+        child: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
-            color: Colors.black,
-            fontWeight: FontWeight.bold, // Set font weight to bold
+            color: isSelected ? Colors.white : Colors.black,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ),

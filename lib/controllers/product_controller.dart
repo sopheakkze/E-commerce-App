@@ -23,9 +23,16 @@ class ProductController extends GetxController {
   }
 
   void fetchProducts() async {
+    
     try {
+      // productList.clear();
+      // update();
+      
       var products = await service.fetchProducts();
-      productList.assignAll(products);
+      print("===>KKKKKKKK");
+      print("==>FFFF: ${products.length}");
+      productList.addAll(products);
+      update();
     } catch (e) {
       print("Error: $e");
     }

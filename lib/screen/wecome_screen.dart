@@ -24,7 +24,7 @@ class WecomeScreen extends StatelessWidget {
                     text: const TextSpan(
                       children: [
                         TextSpan(
-                          text: 'Welcome to PheakApparel\n',
+                          text: 'Welcome to Parlo\n',
                           style: TextStyle(
                             fontSize: 45,
                             fontWeight: FontWeight.w600,

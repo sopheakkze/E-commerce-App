@@ -1,9 +1,11 @@
 import 'package:app/models/products.dart';
+import 'package:app/payment/billing_detail.dart';
 import 'package:app/utils/navigation_menu.dart';
 import 'package:app/view/product_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:app/controllers/product_controller.dart';
+
 
 class CartScreen extends StatelessWidget {
   CartScreen({super.key});
@@ -153,16 +155,22 @@ class CartScreen extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        // Implement checkout logic
+                        Get.to(() => const BillingDetailScreen());
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.black45,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: const Text(
                         'Checkout',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
